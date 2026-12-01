@@ -1,10 +1,12 @@
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express from 'express';
+import express, { NextFunction, Request, Response } from 'express';
 import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env';
+import { swaggerSpec } from './config/swagger';
 import { auditMiddleware } from './middlewares/audit.middleware';
 import { errorHandler, notFoundHandler } from './middlewares/error.middleware';
 import { authRoutes } from './modules/auth/auth.routes';
@@ -77,6 +79,26 @@ export const createApp = () => {
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.get('/api-docs.json', (_req, res) => {
+    res.status(200).json(swaggerSpec);
+  });
+
+  app.use(
+    '/api-docs',
+    (_req: Request, res: Response, next: NextFunction) => {
+      res.removeHeader('Content-Security-Policy');
+      next();
+    },
+    swaggerUi.serve,
+    swaggerUi.setup(swaggerSpec, {
+      explorer: true,
+      customSiteTitle: 'E-Commerce Platform API Docs',
+      swaggerOptions: {
+        persistAuthorization: true,
+      },
+    })
+  );
 
   app.use('/api/v1/auth', authRoutes);
   app.use('/api/v1/products', productRoutes);
