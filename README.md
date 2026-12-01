@@ -1,34 +1,5 @@
 # E-Commerce Platform API
 
-A production-ready, modular **Node.js + TypeScript + Express + MongoDB** E-Commerce backend featuring session-backed JWT authentication (`ACCESS_TOKEN_SECRET` & `REFRESH_TOKEN_SECRET`), Role-Based Access Control (RBAC), guest-to-customer shopping cart merging, **Stripe** payment integration with strict backend login enforcement before payment, non-blocking audit logging, and interactive **Swagger / OpenAPI 3.0** documentation.
-
----
-
-## Key Capabilities
-
-- **Session-Backed JWT Authentication & Rotation**
-  - Short-lived access tokens (`ACCESS_TOKEN_SECRET`) bound to a `sessionId` stored in a dedicated `sessions` MongoDB collection.
-  - Refresh tokens (`REFRESH_TOKEN_SECRET`) hashed with SHA-256 and rotated on every `/refresh-token` call with reuse detection.
-  - Immediate session revocation on `/logout` (single session or `allSessions: true`) and automatic TTL expiration cleanup.
-- **Role-Based Access Control (RBAC) & Admin Seeding**
-  - Public `/auth/register` always creates `customer` accounts.
-  - Admin accounts are provisioned via an idempotent seeding script (`npm run seed`) using credentials from `.env`.
-- **Product Catalog CRUD**
-  - Admin-protected create/update/delete endpoints (`POST`, `PATCH`, `PUT`, `DELETE`).
-  - Public paginated listing (`GET /api/v1/products`) using `.lean()` queries, field projections, compound/text indexes, search (`q`), category, price range, stock filter, and sorting.
-- **Guest Cart + Auto-Merge on Login**
-  - Visitors can add, update, decrement (`DELETE /items/:productId`), or clear cart items **without logging in** via `x-guest-id` header or HTTP-only `guestId` cookie (14-day TTL).
-  - Guest carts automatically merge into the customer's account on `/auth/login`, `/auth/register`, `/cart/merge`, or checkout.
-- **Stripe Payment Gate & Order Finalization**
-  - **Backend Login Enforcement**: Calling any payment endpoint without a valid JWT access token and active session returns `401 AUTH_REQUIRED`.
-  - Server-side price, currency, and stock calculation directly from MongoDB (client amounts are never trusted).
-  - Supports **Stripe PaymentIntents**, **Stripe Checkout Sessions**, direct Stripe sync (`/payments/confirm/:orderId`), and raw-body signature-verified **Stripe Webhooks** (`/payments/webhook`) with idempotent order completion, atomic stock decrement, and cart clearing.
-- **Production Middleware & Low-Latency Design**
-  - `helmet`, configurable `cors`, `compression`, `cookie-parser`, `express-rate-limit` (global + stricter auth limiter), `16kb` JSON payload cap, Zod request validation, centralized error normalization, and non-blocking `res.on('finish')` audit logging.
-  - Interactive Swagger UI at `/api-docs` and raw OpenAPI 3.0 spec at `/api-docs.json`.
-
----
-
 ## Prerequisites
 
 - **Node.js**: `>= 20.x` (tested on `v24.18.0`)
